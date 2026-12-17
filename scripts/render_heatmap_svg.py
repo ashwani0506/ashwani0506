@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PALETTE = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"]
 CELL = 12
 GAP = 3
-LEFT = 28
-TOP = 43
+LEFT = 46
+TOP = 50
 
 
 def main() -> None:
@@ -60,7 +60,7 @@ def main() -> None:
         if cursor.day <= 7 and cursor.month != last_month:
             col = (cursor - start).days // 7
             month_labels.append(
-                f'<text x="{LEFT + col * (CELL + GAP)}" y="30">{cursor.strftime("%b")}</text>'
+                f'<text x="{LEFT + col * (CELL + GAP)}" y="40">{cursor.strftime("%b")}</text>'
             )
             last_month = cursor.month
         cursor = date.fromordinal(cursor.toordinal() + 1)
@@ -69,12 +69,16 @@ def main() -> None:
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(total)}">
 <style>
   text {{ font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #8b949e; }}
+  .weekday {{ font-size: 10px; fill: #6e7681; }}
   .day {{ opacity: 0; animation: appear .35s ease-out var(--delay) forwards; }}
   @keyframes appear {{ from {{ opacity: 0; transform: translateY(-8px); }} to {{ opacity: 1; transform: translateY(0); }} }}
 </style>
-<rect width="100%" height="100%" rx="10" fill="#0d1117"/>
-<text x="{LEFT}" y="18" fill="#c9d1d9">{escape(total)}</text>
+<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12" fill="#0d1117" stroke="#30363d"/>
+<text x="{LEFT}" y="22" fill="#c9d1d9">{escape(total)}</text>
 {''.join(month_labels)}
+<text class="weekday" x="12" y="{TOP + 1 * (CELL + GAP) + 9}">Mon</text>
+<text class="weekday" x="12" y="{TOP + 3 * (CELL + GAP) + 9}">Wed</text>
+<text class="weekday" x="12" y="{TOP + 5 * (CELL + GAP) + 9}">Fri</text>
 {''.join(rects)}
 <text x="{LEFT}" y="{height - 12}">Less</text>
 {''.join(f'<rect x="{LEFT + 36 + i * 16}" y="{height - 22}" width="12" height="12" rx="3" fill="{color}"/>' for i, color in enumerate(PALETTE))}
