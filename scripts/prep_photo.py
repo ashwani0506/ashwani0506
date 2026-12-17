@@ -34,9 +34,9 @@ def main() -> None:
         source_image = Image.open(Path(source_arg))
     rgba = remove(source_image.convert("RGBA"))
     rgba.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
-    white = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
-    white.alpha_composite(rgba)
-    gray = cv2.cvtColor(np.asarray(white.convert("RGB")), cv2.COLOR_RGB2GRAY)
+    terminal_bg = Image.new("RGBA", rgba.size, (13, 17, 23, 255))
+    terminal_bg.alpha_composite(rgba)
+    gray = cv2.cvtColor(np.asarray(terminal_bg.convert("RGB")), cv2.COLOR_RGB2GRAY)
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     contrast = clahe.apply(gray)
     output = ROOT / "source-prepped.png"
