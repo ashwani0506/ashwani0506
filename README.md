@@ -1,19 +1,25 @@
 <div align="center">
 
-### <code>ashwani@github ~ $ ./contributions.sh</code>
+## 01 / Contributions
 
-<p><code>building practical AI systems · exploring emerging tech · shipping complete software</code></p>
+<p><sub>Building practical AI systems · exploring emerging tech · shipping complete software</sub></p>
 
-<img src="./contrib-heatmap.svg" width="860" alt="Contribution calendar" />
+<img src="./contrib-heatmap.svg" width="100%" alt="Contribution activity over the last year" />
 
-<br><br>
+</div>
 
-### <code>ashwani@github ~ $ whoami</code>
+<hr />
+
+<div align="center">
+
+## 02 / Profile
+
+<p><sub>AI/ML ENGINEERING · SOFTWARE DEVELOPMENT</sub></p>
 
 <table>
   <tr>
-    <td valign="top"><img src="./avi-ascii.svg" width="370" alt="ASCII portrait" /></td>
-    <td valign="top"><img src="./info-card.svg" width="490" alt="Developer information card" /></td>
+    <td width="34%" valign="middle"><img src="./avi-ascii.svg" width="100%" alt="ASCII portrait based on my GitHub avatar" /></td>
+    <td width="66%" valign="middle"><img src="./info-card.svg" width="100%" alt="Developer profile, technology stack, and selected projects" /></td>
   </tr>
 </table>
 
