@@ -81,9 +81,13 @@ def main() -> None:
     # day cells. Use it if those cells provide levels but no count labels.
     page_text = soup.get_text(" ", strip=True)
     yearly_match = re.search(r"([\d,]+) contributions? in the last year", page_text, re.IGNORECASE)
-    parsed_total = sum(item["count"] for item in days)
-    if parsed_total == 0 and yearly_match:
-        parsed_total = int(yearly_match.group(1).replace(",", ""))
+    # Prefer GitHub's own rolling-year summary. Day cells may omit some counts
+    # in the public HTML even when their activity levels are present.
+    parsed_total = (
+        int(yearly_match.group(1).replace(",", ""))
+        if yearly_match
+        else sum(item["count"] for item in days)
+    )
 
     payload = {
         "username": USERNAME,
