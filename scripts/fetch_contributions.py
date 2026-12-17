@@ -32,13 +32,21 @@ def main() -> None:
     if not cells:
         raise RuntimeError("GitHub returned no contribution day cells; the page format may have changed.")
 
+    tooltips = {}
+    for tip in soup.select("tool-tip"):
+        target = tip.get("for") or tip.get("data-for")
+        if target:
+            tooltips[target.lstrip("#")] = tip.get_text(" ", strip=True)
+
     days = []
     for cell in cells:
         day = cell.get("data-date")
         if not day:
             continue
         tooltip = cell.select_one("tool-tip")
-        label = (tooltip.get_text(" ", strip=True) if tooltip else "") or cell.get("aria-label", "")
+        label = (tooltip.get_text(" ", strip=True) if tooltip else "")
+        label = label or tooltips.get(cell.get("id", ""), "")
+        label = label or cell.get("aria-label", "") or cell.get("title", "")
         count = parse_count(label)
         try:
             count = int(cell.get("data-count", count))
@@ -56,26 +64,34 @@ def main() -> None:
     streak = 0
     today = date.today()
     for item in days:
-        if item["count"]:
+        if item["count"] or item["level"]:
             streak += 1
             longest_streak = max(longest_streak, streak)
         else:
             streak = 0
-    recent = {item["date"]: item["count"] for item in days}
+    recent = {item["date"]: (item["count"] > 0 or item["level"] > 0) for item in days}
     cursor = today
     if not recent.get(cursor.isoformat()):
         cursor -= timedelta(days=1)
-    while recent.get(cursor.isoformat(), 0):
+    while recent.get(cursor.isoformat(), False):
         current_streak += 1
         cursor -= timedelta(days=1)
+
+    # The current GitHub calendar exposes a yearly total separately from its
+    # day cells. Use it if those cells provide levels but no count labels.
+    page_text = soup.get_text(" ", strip=True)
+    yearly_match = re.search(r"([\d,]+) contributions? in the last year", page_text, re.IGNORECASE)
+    parsed_total = sum(item["count"] for item in days)
+    if parsed_total == 0 and yearly_match:
+        parsed_total = int(yearly_match.group(1).replace(",", ""))
 
     payload = {
         "username": USERNAME,
         "fetched_at": today.isoformat(),
-        "total": sum(item["count"] for item in days),
+        "total": parsed_total,
         "current_streak": current_streak,
         "longest_streak": longest_streak,
-        "best_day": max(days, key=lambda item: item["count"], default=None),
+        "best_day": max(days, key=lambda item: (item["count"], item["level"]), default=None),
         "days": days,
     }
     output = ROOT / "data" / "contributions.json"

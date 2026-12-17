@@ -40,7 +40,10 @@ def main() -> None:
         item = indexed.get(cursor.isoformat(), {"count": 0, "level": 0})
         level = min(4, max(0, int(item.get("level", 0))))
         count = int(item.get("count", 0))
-        tip = f"{count} contributions on {cursor.strftime('%b')} {cursor.day}, {cursor.year}"
+        if count or level == 0:
+            tip = f"{count} contributions on {cursor.strftime('%b')} {cursor.day}, {cursor.year}"
+        else:
+            tip = f"Contribution activity on {cursor.strftime('%b')} {cursor.day}, {cursor.year} (level {level})"
         delay = min(index * 0.008, 2.8)
         rects.append(
             f'<g class="day" style="--delay:{delay:.3f}s"><title>{escape(tip)}</title>'
