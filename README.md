@@ -16,12 +16,7 @@
 
 <p><sub>AI/ML ENGINEERING · SOFTWARE DEVELOPMENT</sub></p>
 
-<table width="100%">
-  <tr>
-    <td width="34%" valign="middle"><img src="https://avatars.githubusercontent.com/u/142891172?v=4" width="100%" alt="Ashwani Singh GitHub avatar" /></td>
-    <td width="66%" valign="middle"><img src="./info-card.svg" width="100%" alt="Developer profile, technology stack, and selected projects" /></td>
-  </tr>
-</table>
+<img src="./info-card.svg" width="100%" alt="Developer profile, technology stack, and selected projects" />
 
 </div>
 
