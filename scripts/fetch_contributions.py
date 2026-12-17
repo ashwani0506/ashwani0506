@@ -1,0 +1,88 @@
+"""Fetch the public GitHub contribution calendar without a token."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from datetime import date, timedelta
+from pathlib import Path
+
+import requests
+from bs4 import BeautifulSoup
+
+
+USERNAME = os.environ.get("GITHUB_USERNAME", "ashwani0506")
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def parse_count(label: str) -> int:
+    match = re.search(r"([\d,]+) contribution", label, re.IGNORECASE)
+    return int(match.group(1).replace(",", "")) if match else 0
+
+
+def main() -> None:
+    url = f"https://github.com/users/{USERNAME}/contributions"
+    response = requests.get(url, timeout=30, headers={"User-Agent": "profile-readme-art/1.0"})
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    cells = soup.select("td.ContributionCalendar-day[data-date]")
+    if not cells:
+        cells = soup.select("[data-date][data-level]")
+    if not cells:
+        raise RuntimeError("GitHub returned no contribution day cells; the page format may have changed.")
+
+    days = []
+    for cell in cells:
+        day = cell.get("data-date")
+        if not day:
+            continue
+        tooltip = cell.select_one("tool-tip")
+        label = (tooltip.get_text(" ", strip=True) if tooltip else "") or cell.get("aria-label", "")
+        count = parse_count(label)
+        try:
+            count = int(cell.get("data-count", count))
+        except (TypeError, ValueError):
+            pass
+        try:
+            level = max(0, min(4, int(cell.get("data-level", 0))))
+        except (TypeError, ValueError):
+            level = 0
+        days.append({"date": day, "count": count, "level": level})
+
+    days.sort(key=lambda item: item["date"])
+    current_streak = 0
+    longest_streak = 0
+    streak = 0
+    today = date.today()
+    for item in days:
+        if item["count"]:
+            streak += 1
+            longest_streak = max(longest_streak, streak)
+        else:
+            streak = 0
+    recent = {item["date"]: item["count"] for item in days}
+    cursor = today
+    if not recent.get(cursor.isoformat()):
+        cursor -= timedelta(days=1)
+    while recent.get(cursor.isoformat(), 0):
+        current_streak += 1
+        cursor -= timedelta(days=1)
+
+    payload = {
+        "username": USERNAME,
+        "fetched_at": today.isoformat(),
+        "total": sum(item["count"] for item in days),
+        "current_streak": current_streak,
+        "longest_streak": longest_streak,
+        "best_day": max(days, key=lambda item: item["count"], default=None),
+        "days": days,
+    }
+    output = ROOT / "data" / "contributions.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"Saved {len(days)} days for {USERNAME} to {output}")
+
+
+if __name__ == "__main__":
+    main()

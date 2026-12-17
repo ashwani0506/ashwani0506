@@ -1,0 +1,19 @@
+{
+  "name": "Ashwani",
+  "avatar_url": "https://avatars.githubusercontent.com/u/142891172?v=4",
+  "role": "AI/ML Engineer · Software Developer",
+  "education": "B.Tech CSE (AI & ML)",
+  "technology_groups": {
+    "languages": "Python · JavaScript · TypeScript · SQL",
+    "ai/ml": "PyTorch · TensorFlow/Keras · scikit-learn · Hugging Face",
+    "gen ai": "LLMs · RAG · agents · Ollama · Whisper",
+    "web": "React · Next.js · Node · Express · FastAPI",
+    "data/tools": "MongoDB · MySQL · Git · Docker · Tauri"
+  },
+  "highlights": [
+    "MyndOS: voice-first desktop AI, local LLMs, OS automation",
+    "Intrusion detection: real-time auth log monitoring",
+    "Plant disease API: TensorFlow/Keras, MobileNetV2"
+  ],
+  "links": []
+}
