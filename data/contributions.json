@@ -1,9 +1,9 @@
 {
   "username": "ashwani0506",
-  "fetched_at": "2026-12-25",
-  "total": 99,
-  "current_streak": 9,
-  "longest_streak": 9,
+  "fetched_at": "2026-12-26",
+  "total": 100,
+  "current_streak": 10,
+  "longest_streak": 10,
   "best_day": {
     "date": "2026-12-18",
     "count": 19,
@@ -1857,6 +1857,11 @@
     },
     {
       "date": "2026-12-25",
+      "count": 1,
+      "level": 1
+    },
+    {
+      "date": "2026-12-26",
       "count": 0,
       "level": 0
     }
